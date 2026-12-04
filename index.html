@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XT Square Yogyakarta | Penyewaan Kios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#2d4356;--navy2:#3b6272;--teal:#2fa39a;--teal-d:#23867e;--bg:#f6f4ef;--card:#fffefc;--line:#ece6dc;--txt:#2b3540;--mut:#7a8794;--ok:#1e8e4e;--bad:#c62828;--info:#1c6dd0;--soft:0 6px 22px rgba(45,67,86,.07)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5}
+.wrap{max-width:1160px;margin:0 auto;padding:0 18px}
+a{color:var(--teal-d)}
+label{font-size:.85rem;font-weight:600;display:block;margin-bottom:4px}
+input,select,textarea{font:inherit;padding:10px 13px;border:1px solid #e1dacd;border-radius:14px;background:#fffefc;width:100%;color:inherit}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(47,163,154,.22);border-color:var(--teal)}
+input[type=checkbox]{width:auto}
+button,.btn{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:9px 16px;font-weight:600;font-size:.88rem;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;position:relative;transition:filter .15s,transform .15s}
+button:hover:not(:disabled),.btn:hover{filter:brightness(1.05);transform:translateY(-1px)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.pri{background:linear-gradient(135deg,#34b0a6,#2a8f87);color:#fff}
+.sec{background:#e9efee;color:var(--navy)}
+.dng{background:#fde8e8;color:var(--bad)}
+.wa{background:#25d366;color:#fff}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ===== Animasi loading ===== */
+button.loading{color:transparent!important;pointer-events:none}
+button.loading::after{content:"";position:absolute;width:17px;height:17px;border:2.5px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+button.sec.loading::after,button.dng.loading::after{border-color:rgba(45,67,86,.2);border-top-color:var(--navy)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shine{to{background-position:-200% 0}}
+#busy{position:fixed;inset:0;background:rgba(246,244,239,.74);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:400}
+#busy.on{display:flex}
+.spinner{width:48px;height:48px;border-radius:50%;border:5px solid #d6e9e6;border-top-color:var(--teal);animation:spin .8s linear infinite}
+#busy p{margin:0;font-weight:600;color:var(--navy)}
+#bar{position:fixed;left:0;top:0;height:3px;width:0;opacity:0;background:linear-gradient(90deg,#2fa39a,#8fd1b8);z-index:500;transition:width .5s ease,opacity .3s}
+.skel{background:linear-gradient(90deg,#efeae0 25%,#f8f4ec 50%,#efeae0 75%);background-size:200% 100%;animation:shine 1.2s infinite;border-radius:18px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#2b3540;color:#fff;padding:11px 20px;border-radius:999px;display:none;z-index:600;max-width:92%;font-size:.9rem;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+
+/* ===== Komponen umum ===== */
+.card,.box,.panel,.stat,.step,.dlg{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--soft)}
+.box{padding:18px;margin-bottom:16px}
+.box h3{margin:0 0 10px;color:var(--navy);font-size:1.02rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.87rem;min-width:640px}
+th{background:#f3efe7;text-align:left;padding:9px 11px;color:var(--navy);font-weight:600;white-space:nowrap}
+th:first-child{border-radius:12px 0 0 12px}th:last-child{border-radius:0 12px 12px 0}
+td{padding:9px 11px;border-top:1px solid #f0ebe2;vertical-align:top}
+.badge{display:inline-block;padding:3px 12px;border-radius:999px;font-size:.74rem;font-weight:600;white-space:nowrap}
+.s-lunas{background:#e3f6ea;color:var(--ok)}.s-terjadwal{background:#e5effc;color:var(--info)}.s-dekat{background:#fff1d6;color:#9a5b00}.s-tenggang{background:#ffe1cf;color:#b33e00}.s-terlambat{background:#fde8e8;color:var(--bad)}
+.b-Kosong{background:#e3f6ea;color:var(--ok)}.b-Terisi{background:#fde8e8;color:var(--bad)}.b-Dibooking{background:#e5effc;color:var(--info)}.b-Menunggu{background:#fff1d6;color:#9a5b00}
+.empty,.hint,.note{color:var(--mut);font-size:.82rem}
+.banner{background:#fff4e5;border:1px solid #ffd59a;color:#7a4a00;padding:10px 14px;border-radius:14px;margin:14px 0;font-size:.9rem;display:none}
+.ov{position:fixed;inset:0;background:rgba(45,67,86,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:300;padding:16px;overflow:auto}
+.dlg{padding:24px;width:100%;max-width:440px}
+.dlg h2{margin:0 0 6px;color:var(--navy)}.dlg p{color:var(--mut);margin:0 0 14px;font-size:.92rem}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:.9rem}.chk input{margin-top:4px}
+
+body{min-height:100vh;display:flex;flex-direction:column}
+.hero{background:linear-gradient(130deg,#3b6272 0%,#3fa8a0 60%,#8fd1b8 100%);color:#fff;padding:56px 0 70px;border-radius:0 0 40px 40px;text-align:center}
+.hero h1{margin:0 0 8px;font-size:clamp(1.6rem,5vw,2.4rem)}.hero p{margin:0 auto;max-width:560px;opacity:.94}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:-36px;max-width:760px;margin-left:auto;margin-right:auto}
+.cards a{padding:22px;text-decoration:none;color:var(--txt);display:block;transition:transform .18s}
+.cards a:hover{transform:translateY(-4px)}.cards b{display:block;color:var(--navy);font-size:1.1rem;margin:6px 0 4px}.cards span{font-size:2rem}
+footer{margin-top:auto;padding:24px 18px;text-align:center;color:var(--mut);font-size:.82rem}
+</style>
+</head>
+<body>
+<div class="hero"><div class="wrap"><h1>XT Square Yogyakarta</h1><p>Sistem penyewaan kios PT Jogjatama Vishesha (Perseroda): lihat katalog, pesan sewa, dan pantau pembayaran secara online.</p></div></div>
+<div class="wrap" style="width:100%"><div class="cards">
+  <a class="card" href="katalog-booking.html"><span>🏬</span><b>Calon Penyewa</b>Lihat katalog kios, booking survei, dan pesan sewa.</a>
+  <a class="card" href="portal-penyewa.html"><span>🔑</span><b>Penyewa Aktif</b>Pantau jatuh tempo cicilan dan ajukan berhenti sewa.</a>
+</div></div>
+<footer>Jl. Veteran No. 150–151, Pandeyan, Umbulharjo, Yogyakarta · Telp. (0274) 388086</footer>
+</body>
+</html>

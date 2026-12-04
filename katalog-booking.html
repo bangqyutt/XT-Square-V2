@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Katalog & Booking Kios | XT Square Yogyakarta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#2d4356;--navy2:#3b6272;--teal:#2fa39a;--teal-d:#23867e;--bg:#f6f4ef;--card:#fffefc;--line:#ece6dc;--txt:#2b3540;--mut:#7a8794;--ok:#1e8e4e;--bad:#c62828;--info:#1c6dd0;--soft:0 6px 22px rgba(45,67,86,.07)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5}
+.wrap{max-width:1160px;margin:0 auto;padding:0 18px}
+a{color:var(--teal-d)}
+label{font-size:.85rem;font-weight:600;display:block;margin-bottom:4px}
+input,select,textarea{font:inherit;padding:10px 13px;border:1px solid #e1dacd;border-radius:14px;background:#fffefc;width:100%;color:inherit}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(47,163,154,.22);border-color:var(--teal)}
+input[type=checkbox]{width:auto}
+button,.btn{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:9px 16px;font-weight:600;font-size:.88rem;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;position:relative;transition:filter .15s,transform .15s}
+button:hover:not(:disabled),.btn:hover{filter:brightness(1.05);transform:translateY(-1px)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.pri{background:linear-gradient(135deg,#34b0a6,#2a8f87);color:#fff}
+.sec{background:#e9efee;color:var(--navy)}
+.dng{background:#fde8e8;color:var(--bad)}
+.wa{background:#25d366;color:#fff}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ===== Animasi loading ===== */
+button.loading{color:transparent!important;pointer-events:none}
+button.loading::after{content:"";position:absolute;width:17px;height:17px;border:2.5px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+button.sec.loading::after,button.dng.loading::after{border-color:rgba(45,67,86,.2);border-top-color:var(--navy)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shine{to{background-position:-200% 0}}
+#busy{position:fixed;inset:0;background:rgba(246,244,239,.74);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:400}
+#busy.on{display:flex}
+.spinner{width:48px;height:48px;border-radius:50%;border:5px solid #d6e9e6;border-top-color:var(--teal);animation:spin .8s linear infinite}
+#busy p{margin:0;font-weight:600;color:var(--navy)}
+#bar{position:fixed;left:0;top:0;height:3px;width:0;opacity:0;background:linear-gradient(90deg,#2fa39a,#8fd1b8);z-index:500;transition:width .5s ease,opacity .3s}
+.skel{background:linear-gradient(90deg,#efeae0 25%,#f8f4ec 50%,#efeae0 75%);background-size:200% 100%;animation:shine 1.2s infinite;border-radius:18px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#2b3540;color:#fff;padding:11px 20px;border-radius:999px;display:none;z-index:600;max-width:92%;font-size:.9rem;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+
+/* ===== Komponen umum ===== */
+.card,.box,.panel,.stat,.step,.dlg{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--soft)}
+.box{padding:18px;margin-bottom:16px}
+.box h3{margin:0 0 10px;color:var(--navy);font-size:1.02rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.87rem;min-width:640px}
+th{background:#f3efe7;text-align:left;padding:9px 11px;color:var(--navy);font-weight:600;white-space:nowrap}
+th:first-child{border-radius:12px 0 0 12px}th:last-child{border-radius:0 12px 12px 0}
+td{padding:9px 11px;border-top:1px solid #f0ebe2;vertical-align:top}
+.badge{display:inline-block;padding:3px 12px;border-radius:999px;font-size:.74rem;font-weight:600;white-space:nowrap}
+.s-lunas{background:#e3f6ea;color:var(--ok)}.s-terjadwal{background:#e5effc;color:var(--info)}.s-dekat{background:#fff1d6;color:#9a5b00}.s-tenggang{background:#ffe1cf;color:#b33e00}.s-terlambat{background:#fde8e8;color:var(--bad)}
+.b-Kosong{background:#e3f6ea;color:var(--ok)}.b-Terisi{background:#fde8e8;color:var(--bad)}.b-Dibooking{background:#e5effc;color:var(--info)}.b-Menunggu{background:#fff1d6;color:#9a5b00}
+.empty,.hint,.note{color:var(--mut);font-size:.82rem}
+.banner{background:#fff4e5;border:1px solid #ffd59a;color:#7a4a00;padding:10px 14px;border-radius:14px;margin:14px 0;font-size:.9rem;display:none}
+.ov{position:fixed;inset:0;background:rgba(45,67,86,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:300;padding:16px;overflow:auto}
+.dlg{padding:24px;width:100%;max-width:440px}
+.dlg h2{margin:0 0 6px;color:var(--navy)}.dlg p{color:var(--mut);margin:0 0 14px;font-size:.92rem}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:.9rem}.chk input{margin-top:4px}
+
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;position:sticky;top:0;z-index:50}
+.nav{display:flex;align-items:center;justify-content:space-between;min-height:60px;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:1.1rem}.brand small{display:block;font-weight:400;font-size:.68rem;opacity:.75}
+.nav nav{display:flex;align-items:center;gap:16px;font-size:.9rem}.nav nav a{color:#dbe6f3;text-decoration:none}.nav nav a:hover{color:#fff}
+.nav nav .sec{padding:7px 14px}
+.hero{background:linear-gradient(130deg,#3b6272 0%,#3fa8a0 60%,#8fd1b8 100%);color:#fff;padding:42px 0 54px;border-radius:0 0 36px 36px}
+.hero h1{margin:0 0 8px;font-size:clamp(1.5rem,4vw,2.2rem)}.hero p{margin:0;max-width:640px;opacity:.94}
+section{padding:26px 0}h2{margin:0 0 4px;color:var(--navy)}.sub{color:var(--mut);margin:0 0 16px;font-size:.93rem}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:-30px}
+.step{padding:14px;font-size:.88rem}.step b{display:block;color:var(--teal-d)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);padding:12px;border:1px solid var(--line);border-radius:20px;margin-bottom:12px;box-shadow:var(--soft)}
+.filters select{width:auto;min-width:150px}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.lg{padding:5px 14px;border-radius:999px;font-size:.82rem;font-weight:700}
+.lg.ok{background:#e3f6ea;color:var(--ok)}.lg.off{background:#fde8e8;color:var(--bad)}.lg.wait{background:#fff1d6;color:#9a5b00}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:16px}
+.card{overflow:hidden;display:flex;flex-direction:column;position:relative;transition:transform .18s,box-shadow .18s}
+.card:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(45,67,86,.12)}
+.phw{position:relative}
+.ph{height:120px;display:flex;align-items:center;justify-content:center;font-size:2.8rem;position:relative}
+.z-Kuliner{background:linear-gradient(135deg,#ffe9d6,#ffc9a0)}.z-Kios{background:linear-gradient(135deg,#ece4ff,#cdbdf5)}.z-Thrifting{background:linear-gradient(135deg,#dcf3ea,#a5dcc6)}
+.ph .no{position:absolute;left:10px;top:8px;background:rgba(255,255,255,.78);padding:2px 10px;border-radius:999px;font-weight:700;font-size:.8rem}
+.pill{position:absolute;right:10px;top:8px;z-index:3;padding:3px 11px;border-radius:999px;font-size:.72rem;font-weight:800;letter-spacing:.3px;color:#fff}
+.p-ok{background:#1e8e4e}.p-off{background:#c62828}.p-wait{background:#d98a00}
+.card.off .ph,.card.wait .ph{filter:grayscale(1);opacity:.55}
+.card.off .cb,.card.wait .cb{opacity:.85}
+.stamp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.stamp span{border:3px solid;padding:4px 14px;border-radius:10px;font-weight:800;letter-spacing:1.2px;transform:rotate(-8deg);background:rgba(255,255,255,.88);font-size:1rem}
+.stamp.off span{color:#c62828;border-color:#c62828}.stamp.wait span{color:#b87000;border-color:#d98a00}
+.cb{padding:14px;flex:1;display:flex;flex-direction:column;gap:6px}.cb h3{margin:0;font-size:1rem}
+.meta{font-size:.84rem;color:var(--mut)}.price{font-weight:800;color:var(--navy);font-size:1.08rem}.price small{font-weight:400;color:var(--mut)}
+.btns{display:flex;gap:8px;margin-top:auto;padding-top:8px}.btns button{flex:1;font-size:.84rem;padding:8px}
+.na{margin-top:auto;padding:10px;border-radius:14px;text-align:center;font-size:.84rem;font-weight:700}
+.card.off .na{background:#fde8e8;color:var(--bad)}.card.wait .na{background:#fff1d6;color:#9a5b00}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.tab{background:#e9efee;color:var(--navy)}.tab.on{background:var(--navy);color:#fff}
+.panel{padding:20px;display:none}.panel.on{display:block}
+form{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.full{grid-column:1/-1}
+.sim{background:#eef7f4;border:1px dashed #8fcfc6;border-radius:16px;padding:12px 14px;font-size:.92rem}.sim b{color:var(--navy)}
+.ok-box{background:#e3f6ea;border:1px solid #a9dfc0;color:#155d34;padding:12px 14px;border-radius:16px;margin-top:12px;display:none}
+footer{background:var(--navy);color:#b9c8da;padding:22px 0;font-size:.85rem;margin-top:20px}
+@media(max-width:640px){form{grid-template-columns:1fr}.nav nav{gap:10px;font-size:.82rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <div class="brand">XT Square Yogyakarta<small>PT Jogjatama Vishesha (Perseroda)</small></div>
+  <nav><a href="#katalog">Katalog</a><a href="#layanan">Booking & Sewa</a><a href="portal-penyewa.html">Portal Penyewa</a><button class="sec" onclick="bagikan()">🔗 Bagikan</button></nav>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <h1>Temukan Kios Usaha Anda di XT Square</h1>
+  <p>Lihat ketersediaan kios, jadwalkan survei, lalu ajukan pemesanan sewa tanpa harus antre datang ke kantor.</p>
+</div></div>
+
+<div class="wrap">
+  <div class="steps">
+    <div class="step"><b>1. Pilih kios</b>Cek katalog dan lihat mana yang masih tersedia.</div>
+    <div class="step"><b>2. Booking survei</b>Jadwalkan survei bersama tim marketing.</div>
+    <div class="step"><b>3. Pesan sewa</b>Isi formulir setelah deal. Cicilan 1–10x per tahun.</div>
+    <div class="step"><b>4. Bayar DP 30%</b>Setelah disetujui admin, DP 30% dibayar sebagai tanda jadi.</div>
+  </div>
+  <div class="banner" id="cfgBanner">⚠️ <b>APPS_SCRIPT_URL</b> belum diisi di bagian atas kode JavaScript file ini.</div>
+
+  <section id="katalog">
+    <h2>Katalog Kios</h2><p class="sub">Harga sewa per tahun. Kios berstatus <b>Sudah Disewa</b> atau <b>Sedang Diproses</b> tidak dapat dipesan.</p>
+    <div class="filters">
+      <select id="fZona"><option value="">Semua zona</option></select>
+      <select id="fStatus"><option value="">Semua status</option><option>Tersedia</option><option>Sudah Disewa</option><option>Sedang Diproses</option></select>
+      <label class="chk" style="margin:0"><input type="checkbox" id="fKosong"> Hanya yang tersedia</label>
+      <span class="hint" id="cnt"></span>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="layanan">
+    <h2>Layanan Calon Penyewa</h2><p class="sub">Pilih layanan sesuai tahap Anda.</p>
+    <div class="tabs">
+      <button class="tab on" data-t="tBooking">1. Booking Survei</button>
+      <button class="tab" data-t="tPesan">2. Pemesanan Sewa</button>
+      <button class="tab" data-t="tCek">Cek Status Pemesanan</button>
+    </div>
+
+    <div class="panel on" id="tBooking">
+      <form id="fBooking">
+        <div class="full"><label>Kios yang disurvei</label><select name="no_kios" id="bKios" required></select></div>
+        <div><label>Nama lengkap</label><input name="nama" required></div>
+        <div><label>No. WhatsApp</label><input name="wa" inputmode="tel" placeholder="08xxxxxxxxxx" pattern="[0-9+ ]{9,16}" required></div>
+        <div><label>Jenis usaha</label><input name="jenis_usaha" placeholder="mis. warung makan, batik, thrift" required></div>
+        <div><label>Rencana tanggal survei</label><input type="date" name="tgl_survei" id="bTgl" required></div>
+        <div class="full"><button class="pri">Kirim Booking Survei</button></div>
+      </form>
+      <div class="ok-box" id="bOk"></div>
+    </div>
+
+    <div class="panel" id="tPesan">
+      <p class="hint" style="margin-top:0">Isi formulir ini setelah survei dan kesepakatan harga dengan tim marketing. Kios akan berstatus <b>Sedang Diproses</b> sampai admin mengonfirmasi.</p>
+      <form id="fPesan">
+        <div class="full"><label>Nomor kios</label><select name="no_kios" id="pKios" required></select></div>
+        <div><label>Nama lengkap (sesuai KTP)</label><input name="nama" required></div>
+        <div><label>NIK (16 digit)</label><input name="nik" inputmode="numeric" pattern="[0-9]{16}" maxlength="16" required></div>
+        <div class="full"><label>Alamat domisili</label><textarea name="alamat" rows="2" required></textarea></div>
+        <div><label>No. WhatsApp</label><input name="wa" inputmode="tel" pattern="[0-9+ ]{9,16}" required></div>
+        <div><label>Email</label><input type="email" name="email" required></div>
+        <div><label>Nama usaha / brand</label><input name="nama_usaha" required></div>
+        <div><label>Jenis produk / jasa</label><input name="jenis_produk" required></div>
+        <div><label>Tanggal mulai sewa</label><input type="date" name="tgl_mulai" id="pTgl" required></div>
+        <div><label>Durasi sewa (tahun)</label><select name="durasi_tahun" id="pDur"></select></div>
+        <div class="full"><label>Jumlah cicilan per tahun untuk sisa pembayaran (1x s.d. 10x)</label><select name="cicilan_per_tahun" id="pCic"></select></div>
+        <div class="full sim" id="sim">Pilih kios untuk melihat simulasi pembayaran.</div>
+        <div class="full"><button class="pri">Kirim Pemesanan Sewa</button></div>
+      </form>
+      <div class="ok-box" id="pOk"></div>
+    </div>
+
+    <div class="panel" id="tCek">
+      <label>Masukkan ID Pemesanan (mis. PSN-20261202-001)</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="cekId" style="flex:1;min-width:220px"><button class="pri" id="cekBtn">Cek Status</button></div>
+      <div class="ok-box" id="cekOut"></div>
+    </div>
+  </section>
+</div>
+
+<footer><div class="wrap">XT Square Yogyakarta · Jl. Veteran No. 150–151, Pandeyan, Umbulharjo, Yogyakarta · Telp. (0274) 388086</div></footer>
+<div id="bar"></div><div id="busy"><div class="spinner"></div><p id="busyText">Sedang memproses data…</p></div><div id="toast"></div>
+
+<script>
+/* ======== KONFIGURASI: tempel URL Web App Google Apps Script di sini ======== */
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxixXZzEHDSB3mT-GP6zwxzPOuAnKW9aoLLdtQbCvRSDBRVmlX5nd6KCxpPCzQUTI2w/exec';
+/* ============================================================================ */
+/* ===================== HELPER UMUM ===================== */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const configured = () => /^https:\/\/script\.google\.com\//.test(APPS_SCRIPT_URL);
+const DP_PERSEN = 30, GRACE = 7; // DP 30% dari total sewa; tenggat = jatuh tempo + 7 hari
+const rp = n => 'Rp' + Math.round(Number(n || 0)).toLocaleString('id-ID');
+const pd = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const fd = d => d.toISOString().slice(0, 10);
+const addDays = (s, n) => { const d = pd(s); d.setUTCDate(d.getUTCDate() + n); return fd(d); };
+const addMonths = (s, n) => { const d = pd(s), day = d.getUTCDate(); const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1)); const last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate(); t.setUTCDate(Math.min(day, last)); return fd(t); };
+const tglId = s => s ? pd(s).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '-';
+const todayStr = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
+const diffDays = (a, b) => Math.round((pd(a) - pd(b)) / 864e5);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ls = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(() => t.style.display = 'none', 4200); }
+function salam() {
+  const h = +new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Jakarta' }).format(new Date());
+  return h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam';
+}
+
+/* ===================== ANIMASI LOADING ===================== */
+let _bar = 0, _ov = 0, _ovT = null;
+function barUpdate() {
+  const b = $('#bar'); if (!b) return;
+  if (_bar > 0) { b.style.opacity = 1; b.style.width = '72%'; }
+  else { b.style.width = '100%'; setTimeout(() => { if (_bar === 0) { b.style.opacity = 0; b.style.width = '0'; } }, 320); }
+}
+function loadStart(block, text) {
+  _bar++; barUpdate();
+  if (block) {
+    _ov++;
+    if (_ov === 1) { $('#busyText').textContent = text || 'Sedang memproses data…'; _ovT = setTimeout(() => $('#busy').classList.add('on'), 120); }
+  }
+}
+function loadEnd(block) {
+  _bar = Math.max(0, _bar - 1); barUpdate();
+  if (block) { _ov = Math.max(0, _ov - 1); if (_ov === 0) { clearTimeout(_ovT); $('#busy').classList.remove('on'); } }
+}
+/** Tahan layar loading selama seluruh rangkaian proses (mis. kirim data lalu muat ulang). */
+async function withBusy(text, fn) { loadStart(true, text); try { return await fn(); } finally { loadEnd(true); } }
+/** Tombol berputar selama proses berjalan, dan tidak bisa ditekan dua kali. */
+async function btnRun(btn, fn) {
+  if (!btn) return fn();
+  btn.classList.add('loading'); btn.disabled = true;
+  try { return await fn(); } finally { btn.classList.remove('loading'); btn.disabled = false; }
+}
+
+/* ===================== API (Google Apps Script) ===================== */
+function fixErr(e) {
+  if (e instanceof TypeError) return new Error('Tidak dapat terhubung ke server. Periksa koneksi internet dan URL Apps Script.');
+  if (e instanceof SyntaxError) return new Error('Respon server tidak valid. Pastikan deployment Apps Script berakses "Anyone" dan memakai versi terbaru.');
+  return e;
+}
+async function apiGet(action, params = {}, opt = {}) {
+  if (!configured()) throw new Error('APPS_SCRIPT_URL belum diisi.');
+  const u = new URL(APPS_SCRIPT_URL); u.searchParams.set('action', action);
+  Object.entries(params).forEach(([k, v]) => u.searchParams.set(k, v));
+  loadStart(!!opt.block, opt.text);
+  try { const j = await (await fetch(u)).json(); if (!j.ok) throw new Error(j.error); return j.data; }
+  catch (e) { throw fixErr(e); }
+  finally { loadEnd(!!opt.block); }
+}
+async function apiPost(action, body = {}, opt = {}) {
+  if (!configured()) throw new Error('APPS_SCRIPT_URL belum diisi.');
+  loadStart(opt.quiet ? false : true, opt.text);
+  try {
+    const j = await (await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action, ...body }) })).json();
+    if (!j.ok) throw new Error(j.error); return j.data;
+  } catch (e) { throw fixErr(e); }
+  finally { loadEnd(opt.quiet ? false : true); }
+}
+
+/* ===================== PEMBAYARAN ===================== */
+/** Status otomatis: bandingkan hari ini dengan jatuh tempo dan tenggat H+7 */
+function payStatus(c) {
+  if (c.status_bayar === 'Lunas') return { key: 'lunas', label: 'Lunas', rank: 5 };
+  const d = diffDays(todayStr(), c.jatuh_tempo);
+  if (d > 7) return { key: 'terlambat', label: 'Terlambat / Lewat Tenggat (> H+7)', rank: 0 };
+  if (d >= 1) return { key: 'tenggang', label: 'Masa Tenggang (H+1 s.d. H+7)', rank: 1 };
+  if (d >= -7) return { key: 'dekat', label: 'Mendekati Jatuh Tempo', rank: 2 };
+  return { key: 'terjadwal', label: 'Terjadwal', rank: 3 };
+}
+const isDP = c => c.jenis === 'DP';
+const labelTermin = c => isDP(c) ? 'DP ' + DP_PERSEN + '%' : 'Termin ' + c.termin + '/' + c.total_termin;
+/** Jadwal (identik dengan Code.gs): DP 30% jatuh tempo saat persetujuan, sisa 70% dibagi rata ke durasi x perTahun termin. */
+function genSchedule(start, durasi, per, total, tglAktif) {
+  const dp = Math.round(total * DP_PERSEN / 100), sisa = total - dp, terms = durasi * per, base = Math.round(sisa / terms);
+  const res = [{ jenis: 'DP', termin: 0, total_termin: terms, jatuh_tempo: tglAktif, tenggat: addDays(tglAktif, GRACE), nominal: dp }];
+  let n = 0;
+  for (let y = 0; y < durasi; y++) for (let k = 0; k < per; k++) {
+    const due = addMonths(start, y * 12 + Math.floor(12 * k / per)); n++;
+    res.push({ jenis: 'Cicilan', termin: n, total_termin: terms, jatuh_tempo: due, tenggat: addDays(due, GRACE), nominal: base });
+  }
+  res[res.length - 1].nominal = sisa - base * (terms - 1);
+  return res;
+}
+function waLink(no, msg) { let n = String(no).replace(/[^0-9]/g, ''); if (n.startsWith('0')) n = '62' + n.slice(1); return 'https://wa.me/' + n + '?text=' + encodeURIComponent(msg); }
+/** Bagikan / salin link halaman ini */
+async function bagikan() {
+  const url = location.href.split('#')[0];
+  if (location.protocol === 'file:') return toast('Halaman masih dibuka dari komputer. Unggah dulu ke hosting (GitHub Pages/Netlify) agar link bisa dibuka di perangkat lain.');
+  try { if (navigator.share) { await navigator.share({ title: document.title, url }); return; } await navigator.clipboard.writeText(url); toast('Link disalin. Silakan dibagikan.'); }
+  catch (e) { if (e && e.name === 'AbortError') return; prompt('Salin link berikut:', url); }
+}
+
+
+let KIOS = [];
+const tersedia = k => k.status === 'Kosong' || k.status === 'Dibooking';
+const grp = k => tersedia(k) ? 'Tersedia' : k.status === 'Terisi' ? 'Sudah Disewa' : 'Sedang Diproses';
+const zClass = z => 'z-' + String(z).split(' ')[0];
+
+function skeleton() { $('#grid').innerHTML = Array(6).fill('<div class="skel" style="height:290px"></div>').join(''); }
+
+async function loadKios() {
+  try { KIOS = await apiGet('getKios'); }
+  catch (e) { $('#grid').innerHTML = '<p class="meta">Gagal memuat data: ' + esc(e.message) + '</p>'; return; }
+  const cur = $('#fZona').value;
+  $('#fZona').innerHTML = '<option value="">Semua zona</option>' + [...new Set(KIOS.map(k => k.zona))].map(z => `<option>${esc(z)}</option>`).join('');
+  $('#fZona').value = cur;
+  const c = { 'Tersedia': 0, 'Sudah Disewa': 0, 'Sedang Diproses': 0 }; KIOS.forEach(k => c[grp(k)]++);
+  $('#legend').innerHTML = `<span class="lg ok">● Tersedia: ${c['Tersedia']}</span><span class="lg off">● Sudah disewa: ${c['Sudah Disewa']}</span><span class="lg wait">● Sedang diproses: ${c['Sedang Diproses']}</span>`;
+  renderGrid(); fillSelects();
+}
+function renderGrid() {
+  const z = $('#fZona').value, s = $('#fStatus').value, only = $('#fKosong').checked;
+  const list = KIOS.filter(k => (!z || k.zona === z) && (!s || grp(k) === s) && (!only || tersedia(k)));
+  $('#cnt').textContent = list.length + ' kios ditampilkan';
+  $('#grid').innerHTML = list.map(k => {
+    const g = grp(k), cls = g === 'Tersedia' ? '' : g === 'Sudah Disewa' ? 'off' : 'wait';
+    const pill = cls === '' ? ['p-ok', '● TERSEDIA'] : cls === 'off' ? ['p-off', '✕ SUDAH DISEWA'] : ['p-wait', '⏳ DIPROSES'];
+    return `<div class="card ${cls}"><span class="pill ${pill[0]}">${pill[1]}</span>
+    <div class="phw"><div class="ph ${zClass(k.zona)}"><span class="no">${esc(k.no_kios)}</span>${esc(k.ikon || '🏬')}</div>
+    ${cls ? `<div class="stamp ${cls}"><span>${cls === 'off' ? 'SUDAH DISEWA' : 'SEDANG DIPROSES'}</span></div>` : ''}</div>
+    <div class="cb"><h3>${esc(k.zona)} · ${esc(k.no_kios)}</h3>
+    <div class="meta">Luas ${esc(k.luas_m2)} m² · ${esc(k.fasilitas)}</div>
+    <div class="price">${rp(k.harga_tahun)} <small>/ tahun</small></div>
+    ${g === 'Sudah Disewa' ? `<div class="meta">Disewa oleh: <b>${esc(k.nama_usaha || '-')}</b></div>` : ''}
+    ${k.status === 'Dibooking' ? '<div class="meta">Sudah ada booking survei; masih dapat dipesan.</div>' : ''}
+    ${cls === '' ? `<div class="btns"><button class="sec" onclick="pick('${esc(k.no_kios)}','tBooking')">Booking Survei</button><button class="pri" onclick="pick('${esc(k.no_kios)}','tPesan')">Pesan Sewa</button></div>`
+      : `<div class="na">🚫 ${cls === 'off' ? 'Tidak tersedia, kios sudah disewa' : 'Belum tersedia, sedang diproses penyewa lain'}</div>`}
+    </div></div>`;
+  }).join('') || '<p class="meta">Tidak ada kios yang sesuai filter.</p>';
+}
+function fillSelects() {
+  const opt = KIOS.filter(tersedia).map(k => `<option value="${esc(k.no_kios)}">${esc(k.no_kios)} · ${esc(k.zona)} · ${k.luas_m2} m² · ${rp(k.harga_tahun)}/thn</option>`).join('');
+  ['#bKios', '#pKios'].forEach(id => { const cur = $(id).value; $(id).innerHTML = '<option value="">— pilih kios —</option>' + opt; if (cur) $(id).value = cur; });
+  simulate();
+}
+function pick(no, tab) { showTab(tab); (tab === 'tBooking' ? $('#bKios') : $('#pKios')).value = no; simulate(); $('#layanan').scrollIntoView({ behavior: 'smooth' }); }
+function showTab(id) { $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.t === id)); $$('.panel').forEach(p => p.classList.toggle('on', p.id === id)); }
+$$('.tab').forEach(b => b.onclick = () => showTab(b.dataset.t));
+['#fZona', '#fStatus', '#fKosong'].forEach(id => $(id).addEventListener('change', renderGrid));
+
+$('#pDur').innerHTML = [1, 2, 3, 4, 5].map(n => `<option value="${n}">${n} tahun</option>`).join('');
+$('#pCic').innerHTML = Array.from({ length: 10 }, (_, i) => i + 1).map(n => `<option value="${n}">${n === 1 ? '1x (sisa dilunasi sekali per tahun)' : n + 'x cicilan per tahun'}</option>`).join('');
+$('#bTgl').min = $('#pTgl').min = todayStr();
+
+function simulate() {
+  const k = KIOS.find(x => x.no_kios === $('#pKios').value), dur = +$('#pDur').value, per = +$('#pCic').value, st = $('#pTgl').value;
+  if (!k) { $('#sim').innerHTML = 'Pilih kios untuk melihat simulasi pembayaran.'; return; }
+  const total = Number(k.harga_tahun) * dur, terms = dur * per, dp = Math.round(total * DP_PERSEN / 100), sisa = total - dp, each = Math.round(sisa / terms);
+  $('#sim').innerHTML = `Harga sewa: <b>${rp(k.harga_tahun)}/tahun</b> × ${dur} tahun = <b>${rp(total)}</b><br>
+  <b>DP ${DP_PERSEN}%: ${rp(dp)}</b> (tanda jadi, dibayar paling lambat 7 hari setelah pemesanan disetujui)<br>
+  Sisa ${100 - DP_PERSEN}%: <b>${rp(sisa)}</b> → ${per}x per tahun = <b>${terms} termin</b>, sekitar <b>${rp(each)}</b> per termin.<br>
+  ${st ? `Jatuh tempo termin 1: <b>${tglId(st)}</b>, batas akhir bayar (H+7): <b>${tglId(addDays(st, 7))}</b>.` : 'Isi tanggal mulai sewa untuk melihat tanggal jatuh tempo termin pertama.'}`;
+}
+['#pKios', '#pDur', '#pCic', '#pTgl'].forEach(id => $(id).addEventListener('change', simulate));
+
+function bindForm(formId, action, text, onOk) {
+  const f = $(formId), btn = f.querySelector('button.pri');
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    await btnRun(btn, async () => {
+      try {
+        const body = Object.fromEntries(new FormData(f).entries());
+        const r = await apiPost(action, body, { text });
+        onOk(r, body); f.reset(); simulate(); toast('Data berhasil dikirim');
+        await apiGet('getKios').then(d => { KIOS = d; }).catch(() => {}); loadKiosRender();
+      } catch (err) { toast('Gagal: ' + err.message); }
+    });
+  });
+}
+function loadKiosRender() {
+  const c = { 'Tersedia': 0, 'Sudah Disewa': 0, 'Sedang Diproses': 0 }; KIOS.forEach(k => c[grp(k)]++);
+  $('#legend').innerHTML = `<span class="lg ok">● Tersedia: ${c['Tersedia']}</span><span class="lg off">● Sudah disewa: ${c['Sudah Disewa']}</span><span class="lg wait">● Sedang diproses: ${c['Sedang Diproses']}</span>`;
+  renderGrid(); fillSelects();
+}
+bindForm('#fBooking', 'submitBooking', 'Mengirim booking survei Anda…', (r, b) => {
+  const ok = $('#bOk'); ok.style.display = 'block';
+  ok.innerHTML = `✅ Booking survei kios <b>${esc(b.no_kios)}</b> terkirim.<br>ID Booking: <b>${esc(r.id_booking)}</b>. Tim marketing akan menghubungi Anda via WhatsApp.`;
+});
+bindForm('#fPesan', 'submitPemesanan', 'Mengirim pemesanan sewa Anda…', (r, b) => {
+  const ok = $('#pOk'); ok.style.display = 'block';
+  ok.innerHTML = `✅ Pemesanan sewa kios <b>${esc(b.no_kios)}</b> terkirim dengan status <b>Menunggu Konfirmasi Admin</b>.<br>
+  ID Pemesanan: <b>${esc(r.id_pesan)}</b> (simpan untuk cek status). Total sewa ${rp(r.total_sewa)}, DP ${DP_PERSEN}% ${rp(r.nominal_dp)}.<br>ID Penyewa akan diberikan setelah disetujui admin.`;
+});
+
+$('#cekBtn').onclick = () => btnRun($('#cekBtn'), async () => {
+  const id = $('#cekId').value.trim(); if (!id) return toast('Isi ID pemesanan');
+  try {
+    const r = await apiGet('getPesanan', { id }, { block: true, text: 'Memeriksa status…' }); const o = $('#cekOut'); o.style.display = 'block';
+    o.innerHTML = `Pemesanan <b>${esc(r.id_pesan)}</b> · kios <b>${esc(r.no_kios)}</b> a.n. ${esc(r.nama)}<br>Status: <b>${esc(r.status)}</b>` +
+      (r.id_penyewa ? `<br>ID Penyewa Anda: <b>${esc(r.id_penyewa)}</b>. Gunakan di <a href="portal-penyewa.html">Portal Penyewa</a>.` : '');
+  } catch (e) { toast(e.message); }
+});
+
+if (!configured()) { $('#cfgBanner').style.display = 'block'; $('#grid').innerHTML = '<p class="meta">Isi APPS_SCRIPT_URL untuk memuat katalog.</p>'; }
+else { skeleton(); loadKios(); }
+</script>
+</body>
+</html>
